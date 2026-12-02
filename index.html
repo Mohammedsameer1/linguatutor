@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LinguaTutor">
+<meta name="theme-color" content="#0f172a">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://generativelanguage.googleapis.com; img-src 'self' data:; media-src 'self' blob: data:; style-src 'self'; script-src 'self'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+<title>LinguaTutor</title>
+</head>
+<body>
+<header>
+  <button id="back" class="icon hidden" aria-label="Back">‹</button>
+  <h1 id="title">LinguaTutor</h1>
+  <select id="lang" aria-label="Language">
+    <option value="english">English</option>
+    <option value="spanish">Español</option>
+  </select>
+</header>
+
+<main>
+  <!-- HOME -->
+  <section id="home" class="screen">
+    <div class="stats" id="stats"></div>
+    <div class="grid">
+      <button data-go="chat"><b>💬</b>Conversation</button>
+      <button data-go="speak"><b>🎙️</b>Pronunciation</button>
+      <button data-go="review"><b>🧠</b>Review<span id="dueBadge" class="badge"></span></button>
+      <button data-go="mistakes"><b>✏️</b>Fix mistakes<span id="mistakeBadge" class="badge"></span></button>
+      <button data-go="listen"><b>🎧</b>Listening</button>
+      <button data-go="sleep"><b>🌙</b>Sleep cues</button>
+      <button data-go="progress"><b>📈</b>Progress</button>
+      <button data-go="settings"><b>⚙️</b>Settings</button>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section id="chat" class="screen hidden">
+    <div class="row">
+      <input id="topic" placeholder="Topic / role-play (optional) e.g. ordering food">
+      <button id="chatStart" class="primary">Start</button>
+    </div>
+    <label class="check"><input type="checkbox" id="speakReplies" checked> Read replies aloud</label>
+    <div id="msgs"></div>
+    <div class="composer hidden" id="composer">
+      <button id="mic" class="mic" aria-label="Talk">🎤</button>
+      <input id="say" placeholder="Type, or tap 🎤 and speak" enterkeyhint="send">
+      <button id="send" class="primary">➤</button>
+    </div>
+  </section>
+
+  <!-- PRONUNCIATION -->
+  <section id="speak" class="screen hidden">
+    <div class="row">
+      <input id="pTopic" placeholder="Topic (optional)">
+      <button id="pNew" class="primary">New phrases</button>
+    </div>
+    <button id="pFromBank" class="ghost">Use sentences from my words</button>
+    <div id="pCard" class="card hidden">
+      <div class="muted" id="pCount"></div>
+      <div class="big" id="pText"></div>
+      <div class="muted" id="pTrans"></div>
+      <div class="tip" id="pTip"></div>
+      <div class="row">
+        <button id="pListen">🔊 Listen</button>
+        <button id="pSlow">🐢 Slow</button>
+        <button id="pRec" class="primary">🎙️ Repeat</button>
+        <button id="pNext">Next ›</button>
+      </div>
+      <div id="pResult"></div>
+    </div>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="review" class="screen hidden">
+    <div id="rBox"></div>
+  </section>
+
+  <!-- MISTAKES -->
+  <section id="mistakes" class="screen hidden">
+    <div id="mList"></div>
+    <button id="mStart" class="primary">Practice these</button>
+    <div id="mBox"></div>
+  </section>
+
+  <!-- LISTEN -->
+  <section id="listen" class="screen hidden">
+    <p class="muted">Plays your recent and due words: word → pause to recall → meaning → word → example. Keep the screen on.</p>
+    <div class="row"><label>Rounds <input id="lRounds" type="number" value="3" min="1" max="20"></label>
+      <button id="lPlay" class="primary">▶ Play</button><button id="lStop">■ Stop</button></div>
+    <div id="lNow" class="big"></div>
+  </section>
+
+  <!-- SLEEP -->
+  <section id="sleep" class="screen hidden">
+    <div class="card">
+      <b>How it works</b>
+      <ol>
+        <li><b>Bedtime study</b>: hear today's words with their meanings while awake.</li>
+        <li><b>Night cues</b>: after you fall asleep the words replay very softly during the first deep-sleep phase.
+          Research shows this gives a small boost to remembering words you already studied. It does not teach new words while you sleep.</li>
+      </ol>
+      <p class="muted">Works with the screen locked. Keep the phone charging, set phone volume low, and use a speaker or sleep earbuds.</p>
+    </div>
+    <div id="sWords" class="muted"></div>
+    <button id="sStudy">1 · Bedtime study (5 min)</button>
+    <div class="card">
+      <b>2 · Night settings</b>
+      <label>Start after (minutes) <input id="sDelay" type="number" min="0" max="45"></label>
+      <label>Play for (minutes) <input id="sDur" type="number" min="5" max="75"></label>
+      <label>Cue volume <input id="sVol" type="range" min="0.02" max="0.6" step="0.01"></label>
+      <button id="sTest">🔊 Test volume</button>
+    </div>
+    <button id="sStart" class="primary">3 · Prepare &amp; start night cues</button>
+    <div id="sStatus" class="muted"></div>
+    <audio id="sAudio" playsinline></audio>
+    <button id="sStop" class="hidden">■ Stop night cues</button>
+  </section>
+
+  <!-- PROGRESS -->
+  <section id="progress" class="screen hidden">
+    <div id="prStats" class="stats"></div>
+    <div id="prTable"></div>
+    <h3>Words</h3>
+    <div id="prWords"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="settings" class="screen hidden">
+    <label>Gemini API key <input id="key" type="password" autocomplete="off" placeholder="paste key"></label>
+    <p class="muted">Free key: aistudio.google.com/apikey. Stored only on this phone.</p>
+    <label>Level <select id="level"><option>beginner</option><option>intermediate</option><option>advanced</option></select></label>
+    <label>Explain meanings in <input id="explainIn"></label>
+    <button id="saveSettings" class="primary">Save</button>
+    <h3>Backup</h3>
+    <p class="muted">Words, mistakes and progress live only on this phone. Export a backup now and then.</p>
+    <div class="row">
+      <button id="export">⬇ Export backup</button>
+      <label class="filebtn">⬆ Import backup<input id="import" type="file" accept=".json,application/json"></label>
+    </div>
+    <p class="muted" id="ver"></p>
+  </section>
+</main>
+<div id="toast" class="hidden"></div>
+<script src="app.js"></script>
+</body>
+</html>
